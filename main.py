@@ -49,8 +49,9 @@ snr_db = 15.0 # Placeholder: 5dB => noticeable noise
 avg_signal_power = np.mean(audio_data**2) # Ps
 avg_noise_power = avg_signal_power/(10**(snr_db/10)) # Pn
 # Now we can get the WGN, which follows a normal distribution: w[n] ~ N(0, Pn)
-# By definition WGN has 0 mean and a constant deviation/variance which in this case is sqrt(Pn).
-# Qualitatively this means the noise is "spread" across the whole signal
+# By definition WGN has 0 mean and a constant variance which in this case is Pn.
+# Qualitatively this means the noise is "spread" across the whole signal.
+# Second arg is sqrt(Pn) because it wants the standard deviation
 wg_noise = np.random.normal(0, np.sqrt(avg_noise_power), audio_data.shape)
 
 # A noisy signal is just x[n] + w[n], where x[n] is out input and w[n] the WGN:
