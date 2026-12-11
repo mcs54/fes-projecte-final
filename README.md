@@ -1,0 +1,51 @@
+# Simulador de Transmissió i Filtratge de Senyals d'Àudio amb Soroll
+
+Projecte final de l'assignatura (FES). Simula la transmissió d'un senyal d'àudio mono per un canal amb soroll blanc gaussià additiu (AWGN), aplica un filtratge passabaix ideal en el domini freqüencial i avalua la recuperació mitjançant l'error quadràtic mitjà (MSE).
+
+**Equip:** Ricardo Christmann i Martí Carreras Serra
+
+## Documentació
+
+* [L1 - Definició del Projecte](docs/L1_Intro.md)
+* [L2 - Disseny Inicial i Especificació de l'MVP](docs/L2_Design_MVP.md)
+
+## Instal·lació i Ús
+
+```bash
+# 1. Crear entorn virtual i instal·lar dependències (numpy, scipy, sounddevice)
+make setup
+# Alternativa directa:
+#   Linux/macOS: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+#   Windows:     python -m venv .venv && .venv\Scripts\pip install -r requirements.txt
+
+# 2. Configurar paràmetres a simulation_config.json i executar
+make run
+# Alternativa directa:
+#   Linux/macOS: .venv/bin/python main.py
+#   Windows:     .venv\Scripts\python main.py
+
+# 3. Netejar fitxers generats
+make clean
+```
+
+## Configuració (simulation_config.json)
+
+Els paràmetres de cada simulació es defineixen a simulation_config.json (a l'arrel del projecte):
+```python
+{
+    "input_path": "data/input/test.wav",  ## str: ruta al fitxer .wav mono d'entrada
+    "snr_db": 15.0,                       ## float: relació senyal-soroll objectiu en dB
+    "cutoff_mode": "auto",                ## "auto" | "manual"
+    "cutoff_hz": null,                    ## float | null: freqüència de tall manual en Hz (null si mode "auto")
+    "energy_threshold": 0.995             ## float (0 < x <= 1): llindar d'energia acumulada per al mode "auto"
+}
+```
+
+## Estructura del Projecte
+- main.py — Punt d'entrada i orquestració de la simulació.
+- src/dsp.py — Classes de processament de senyal (AudioSignal, Channel, Filter).
+- src/config_manager.py — Lectura, validació i escriptura de simulation_config.json.
+- src/metrics.py — Càlcul de mètriques (MSE, reducció d'error) i exportació d'històric.
+- data/input/ — Fitxers .wav mono d'entrada.
+- data/output/ — Fitxers generats (noisy_audio.wav, recovered_audio.wav, simulation_history.csv).
+- docs/ — Documentació dels lliuraments.
