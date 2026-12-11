@@ -1,0 +1,7 @@
+{
+    "input_path": "data/input/test.wav",
+    "snr_db": 15.0,
+    "cutoff_mode": "auto",
+    "cutoff_hz": null,
+    "energy_threshold": 0.995
+}
