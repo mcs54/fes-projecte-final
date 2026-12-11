@@ -3,11 +3,9 @@ VENV := .venv
 ifeq ($(OS),Windows_NT)
 	PYTHON_SYS := python
 	PYTHON := $(VENV)/Scripts/python.exe
-	PIP := $(VENV)/Scripts/pip.exe
 else
 	PYTHON_SYS := python3
 	PYTHON := $(VENV)/bin/python
-	PIP := $(VENV)/bin/pip
 endif
 
 .PHONY: setup run clean help
@@ -20,8 +18,8 @@ help:
 
 setup:
 	$(PYTHON_SYS) -m venv $(VENV)
-	$(PIP) install --upgrade pip
-	$(PIP) install -r requirements.txt
+	$(PYTHON) -m pip install --upgrade pip
+	$(PYTHON) -m pip install -r requirements.txt
 
 run:
 	$(PYTHON) main.py
