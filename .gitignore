@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Generated simulation outputs
+data/output/*.wav
+data/output/*.csv
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
