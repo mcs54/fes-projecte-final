@@ -91,3 +91,50 @@ class Channel:
         noisy_samples = (signal.samples + w).astype(np.float32)
         return AudioSignal(samples=noisy_samples, sample_rate=signal.sample_rate)
 
+class Filter:
+    """Ideal frequency-domain low-pass filter with optional automatic cutoff estimation."""
+
+    def __init__(self, cutoff_hz: float | None = None, energy_threshold: float = 0.995) -> None:
+        if not (0.0 < energy_threshold <= 1.0):
+            raise ValueError(f'energy threshold must be in (0, 1], got {energy_threshold}.')
+
+        self.cutoff_hz : float | None = cutoff_hz
+        self.energy_threshold = energy_threshold
+
+    def estimate_cutoff(self, signal: AudioSignal) -> float:
+        """Estimate cutoff frequency containing `energy_threshold` of total signal energy."""
+        spectrum = np.fft.rfft(signal.samples)
+        energy_spectrum = np.abs(spectrum) ** 2
+        cumulative_energy = np.cumsum(energy_spectrum)
+        total_energy = cumulative_energy[-1]
+
+        if total_energy <= 0: return 0.0
+
+        target_energy = self.energy_threshold * total_energy
+        cutoff_idx = int(np.searchsorted(cumulative_energy, target_energy))
+        freqs = np.fft.rfftfreq(signal.samples.size, d=1.0/signal.sample_rate)
+        max_valid_idx = max(0, len(freqs) - 2)
+        cutoff_idx = min(cutoff_idx, max_valid_idx)
+
+        return freqs[cutoff_idx]
+
+    def apply_lowpass(self, signal: AudioSignal, cutoff_hz: float | None = None) -> AudioSignal:
+        """Validate Nyquist limit (f_c < f_s / 2) and apply ideal low-pass filter."""
+        fc = self.cutoff_hz if cutoff_hz is None else cutoff_hz
+        if fc is None:
+            raise ValueError("No cutoff frequency provided to apply_lowpass.")
+
+        nyquist = signal.sample_rate / 2.0
+        if not (0.0 < fc < nyquist):
+            raise ValueError(
+                f"Cutoff frequency ({fc} Hz) must satisfy 0 < f_c < Nyquist ({nyquist} Hz)."
+            )
+
+        # Get spectrum and filter all frequencies above cutoff
+        spectrum = np.fft.rfft(signal.samples)
+        freqs = np.fft.rfftfreq(signal.samples.size, d=1.0 / signal.sample_rate)
+        spectrum[freqs > fc] = 0.0
+
+        ## Inverse transform of newly filtered signal to construct the recovered audio signal
+        recovered_samples = np.fft.irfft(spectrum, n=signal.samples.size).astype(np.float32)
+        return AudioSignal(samples=recovered_samples, sample_rate=signal.sample_rate)
