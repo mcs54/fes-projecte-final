@@ -117,7 +117,7 @@ class Filter:
         max_valid_idx = max(0, len(freqs) - 2)
         cutoff_idx = min(cutoff_idx, max_valid_idx)
 
-        return freqs[cutoff_idx]
+        return float(freqs[cutoff_idx])
 
     def apply_lowpass(self, signal: AudioSignal, cutoff_hz: float | None = None) -> AudioSignal:
         """Validate Nyquist limit (f_c < f_s / 2) and apply ideal low-pass filter."""
