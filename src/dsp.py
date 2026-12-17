@@ -113,6 +113,7 @@ class Filter:
         target_energy = self.energy_threshold * total_energy
         cutoff_idx = int(np.searchsorted(cumulative_energy, target_energy))
         freqs = np.fft.rfftfreq(signal.samples.size, d=1.0/signal.sample_rate)
+        # Last freq corresponds to Nyquist, hence `len(freqs) - 2` ensures we stay below fs/2
         max_valid_idx = max(0, len(freqs) - 2)
         cutoff_idx = min(cutoff_idx, max_valid_idx)
 
