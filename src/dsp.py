@@ -66,3 +66,28 @@ class AudioSignal:
     def play(self) -> None:
         """Play the audio signal directly using sounddevice."""
         raise NotImplementedError("Direct audio playback is scheduled for Post-MVP.")
+
+class Channel:
+    """Simulates an Additive White Gaussian Noise (AWGN) channel."""
+
+    def __init__(self, snr_db: float) -> None:
+        self.snr_db: float = float(snr_db)
+
+    def transmit(self, signal: AudioSignal) -> AudioSignal:
+        """Compute noise power P_n from SNR [dB], add WGN, and return a new float32 AudioSignal."""
+        signal_power = signal.power()
+        if signal_power <= 0.0:
+            raise ValueError("Cannot compute SNR for a zero-power (silent) audio signal.")
+
+        # snr_db = 10log_10(Ps/Pn) => Pn = Ps/10^(snr/10)
+        noise_power = signal_power / (10.0 ** (self.snr_db / 10.0))
+        # Generate WGN: w[n] ~ N(0, Pn)
+        w = np.random.normal(
+            loc=0.0,
+            scale=np.sqrt(noise_power), # Standard deviation
+            size=signal.samples.shape,
+        )
+        # Add gaussian noise to original signal: y[n] = x[n] + w[n]
+        noisy_samples = (signal.samples + w).astype(np.float32)
+        return AudioSignal(samples=noisy_samples, sample_rate=signal.sample_rate)
+
