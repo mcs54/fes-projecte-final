@@ -1,6 +1,8 @@
+import json
 from pathlib import Path
 
 from src.dsp import AudioSignal, Channel, Filter
+from src.config_manager import load_config
 
 OUTPUT_DIR = Path("data/output") # Audio files are saved here
 
@@ -9,7 +11,17 @@ def run_simulation(config_path = "simulation_config.json") -> None:
 
     # TODO:
     # 1. Load JSON config (config_path)
-    # ...
+    try:
+        config = load_config(config_path)
+    except FileNotFoundError:
+        print('Error: Configuration file not found')
+        return
+    except json.JSONDecodeError as error:
+        print('Error: Invalid JSON format in')
+        return
+    except ValueError as error:
+        print('Error: Invalid configuration')
+        return
 
     # 2. Load input signal (wav)
     original = AudioSignal.load_wav('data/input/test.wav') # TODO: Replace hardcoded path!
