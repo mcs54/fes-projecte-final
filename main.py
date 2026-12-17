@@ -16,10 +16,10 @@ def run_simulation(config_path = "simulation_config.json") -> None:
     except FileNotFoundError:
         print('Error: Configuration file not found')
         return
-    except json.JSONDecodeError as error:
+    except json.JSONDecodeError:
         print('Error: Invalid JSON format in')
         return
-    except ValueError as error:
+    except ValueError:
         print('Error: Invalid configuration')
         return
 
