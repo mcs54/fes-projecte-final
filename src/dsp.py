@@ -103,15 +103,15 @@ class Filter:
 
     def estimate_cutoff(self, signal: AudioSignal) -> float:
         """Estimate cutoff frequency containing `energy_threshold` of total signal energy."""
-        spectrum = np.fft.rfft(signal.samples)
-        energy_spectrum = np.abs(spectrum) ** 2
-        cumulative_energy = np.cumsum(energy_spectrum)
-        total_energy = cumulative_energy[-1]
+        spectrum = np.fft.rfft(signal.samples) # X[k] = fft{x[n]}
+        energy_spectrum = np.abs(spectrum) ** 2 # E[k] = |X[k]|^2 (1/N factor omitted because it would cancel in target_energy calculation)
+        cumulative_energy = np.cumsum(energy_spectrum) # Vector of accumulated energy on each frequency bin
+        total_energy = cumulative_energy[-1] # Last element of accumulated energy is total energy
 
         if total_energy <= 0: return 0.0
 
-        target_energy = self.energy_threshold * total_energy
-        cutoff_idx = int(np.searchsorted(cumulative_energy, target_energy))
+        target_energy = self.energy_threshold * total_energy # Get energy that satisfies the threshold
+        cutoff_idx = int(np.searchsorted(cumulative_energy, target_energy)) # The idx of our target energy is where we want to cut off from (rest is "negligible")
         freqs = np.fft.rfftfreq(signal.samples.size, d=1.0/signal.sample_rate)
         # Last freq corresponds to Nyquist, hence `len(freqs) - 2` ensures we stay below fs/2
         max_valid_idx = max(0, len(freqs) - 2)
