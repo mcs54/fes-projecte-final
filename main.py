@@ -22,19 +22,32 @@ def run_simulation(config_path = "simulation_config.json") -> None:
         return
 
     # 2. Load input signal (wav)
-    original = AudioSignal.load_wav(config['input_path'])
+    try:
+        original = AudioSignal.load_wav(config['input_path'])
+    except (FileNotFoundError, ValueError) as error:
+        print(f'Error: Failed to load input audio: {error}')
+        return
 
     # 3. Add noise to signal (AWGN)
     channel = Channel(config['snr_db'])
-    noisy = channel.transmit(original)
+    try:
+        noisy = channel.transmit(original)
+    except ValueError as error:
+        print(f'Error: Channel transmission failed: {error}')
+        return
 
     # 4. Determine cutoff freq and apply low pass filter (FFT and LPF)
-    lpf = Filter(cutoff_hz = config['cutoff_hz'], energy_threshold = config['energy_threshold'])
+    lpf = Filter(cutoff_hz=config['cutoff_hz'], energy_threshold=config['energy_threshold'])
     if config['cutoff_mode'] == 'auto':
         cutoff_hz = lpf.estimate_cutoff(original)
     else:
-        cutoff_hz = config['cutoff_mode']
-    recovered = lpf.apply_lowpass(noisy, cutoff_hz)
+        cutoff_hz = config['cutoff_hz']
+
+    try:
+        recovered = lpf.apply_lowpass(noisy, cutoff_hz)
+    except ValueError as error:
+        print(f'Error: Filtering failed: {error}')
+        return
 
     # 5. Export output audio (wav)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True) # Create dir if not existing
