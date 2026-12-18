@@ -3,6 +3,7 @@ from pathlib import Path
 
 from src.dsp import AudioSignal, Channel, Filter
 from src.config_manager import load_config
+from src.metrics import compute_err_reduction, compute_mse, print_metrics
 
 OUTPUT_DIR = Path("data/output") # Audio files are saved here
 
@@ -41,7 +42,10 @@ def run_simulation(config_path = "simulation_config.json") -> None:
     recovered.save_wav(OUTPUT_DIR / 'recovered.wav')
 
     # 6. Compute metrics (display and also save to csv)
-    # ...
+    mse_before = compute_mse(original, noisy)
+    mse_after = compute_mse(original, recovered)
+    err_reduction = compute_err_reduction(mse_before, mse_after)
+    print_metrics(cutoff_hz, mse_before, mse_after, err_reduction, cutoff_mode = config['cutoff_mode'])
 
 if __name__ == "__main__":
     run_simulation()
