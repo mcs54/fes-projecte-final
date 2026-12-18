@@ -22,19 +22,32 @@ def run_simulation(config_path = "simulation_config.json") -> None:
         return
 
     # 2. Load input signal (wav)
-    original = AudioSignal.load_wav(config['input_path'])
+    try:
+        original = AudioSignal.load_wav(config['input_path'])
+    except (FileNotFoundError, ValueError) as error:
+        print(f'Error: Failed to load input audio: {error}')
+        return
 
     # 3. Add noise to signal (AWGN)
     channel = Channel(config['snr_db'])
-    noisy = channel.transmit(original)
+    try:
+        noisy = channel.transmit(original)
+    except ValueError as error:
+        print(f'Error: Channel transmission failed: {error}')
+        return
 
     # 4. Determine cutoff freq and apply low pass filter (FFT and LPF)
-    lpf = Filter(cutoff_hz = config['cutoff_hz'], energy_threshold = config['energy_threshold'])
+    lpf = Filter(cutoff_hz=config['cutoff_hz'], energy_threshold=config['energy_threshold'])
     if config['cutoff_mode'] == 'auto':
         cutoff_hz = lpf.estimate_cutoff(original)
     else:
-        cutoff_hz = config['cutoff_mode']
-    recovered = lpf.apply_lowpass(noisy, cutoff_hz)
+        cutoff_hz = config['cutoff_hz']
+
+    try:
+        recovered = lpf.apply_lowpass(noisy, cutoff_hz)
+    except ValueError as error:
+        print(f'Error: Filtering failed: {error}')
+        return
 
     # 5. Export output audio (wav)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True) # Create dir if not existing
@@ -46,6 +59,7 @@ def run_simulation(config_path = "simulation_config.json") -> None:
     mse_after = compute_mse(original, recovered)
     err_reduction = compute_err_reduction(mse_before, mse_after)
     print_metrics(cutoff_hz, mse_before, mse_after, err_reduction, cutoff_mode = config['cutoff_mode'])
+    print(f'\nCheck the {OUTPUT_DIR} folder to find and playback noisy.wav and recovered.wav!')
 
 if __name__ == "__main__":
     run_simulation()

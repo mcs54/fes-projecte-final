@@ -54,7 +54,8 @@ class AudioSignal:
 
     def power(self) -> float:
         """Average signal power P_s = mean(x[n]^2)."""
-        return float(np.mean(self.samples**2))
+        # Cast to float64 to avoid precision loss
+        return float(np.mean(self.samples.astype(np.float64) ** 2))
 
     # --- Post-MVP ---
     @classmethod
@@ -104,7 +105,16 @@ class Filter:
     def estimate_cutoff(self, signal: AudioSignal) -> float:
         """Estimate cutoff frequency containing `energy_threshold` of total signal energy."""
         spectrum = np.fft.rfft(signal.samples) # X[k] = fft{x[n]}
-        energy_spectrum = np.abs(spectrum) ** 2 # E[k] = |X[k]|^2 (1/N factor omitted because it would cancel in target_energy calculation)
+        energy_spectrum = np.abs(spectrum).astype(np.float64) ** 2 # E[k] = |X[k]|^2 (1/N factor omitted because it would cancel in target_energy calculation)
+
+        # Account for conjugate-symmetric negative frequencies omitted by rfft
+        # Every frequency bin between DC (0) and Nyquist (fs/2; last bin) has a mirror twin (negative frequency) we need to account for
+        if signal.samples.size % 2 == 0:
+            # NumPy arrays can be modified by slicing (see: https://towardsdatascience.com/two-cool-features-of-python-numpy-mutating-by-slicing-and-broadcasting-3b0b86e8b4c7/)
+            energy_spectrum[1:-1] *= 2.0
+        else:
+            energy_spectrum[1:] *= 2.0
+
         cumulative_energy = np.cumsum(energy_spectrum) # Vector of accumulated energy on each frequency bin
         total_energy = cumulative_energy[-1] # Last element of accumulated energy is total energy
 
@@ -123,7 +133,7 @@ class Filter:
         """Validate Nyquist limit (f_c < f_s / 2) and apply ideal low-pass filter."""
         fc = self.cutoff_hz if cutoff_hz is None else cutoff_hz
         if fc is None:
-            raise ValueError("No cutoff frequency provided to apply_lowpass.")
+            raise ValueError('No cutoff frequency provided to apply_lowpass (if cutoff_mode is set to "manual", do not forget to set cutoff_hz).')
 
         nyquist = signal.sample_rate / 2.0
         if not (0.0 < fc < nyquist):
