@@ -21,7 +21,7 @@ def run_simulation(config_path = "simulation_config.json") -> None:
         return
 
     # 2. Load input signal (wav)
-    original = AudioSignal.load_wav(config['config_path'])
+    original = AudioSignal.load_wav(config['input_path'])
 
     # 3. Add noise to signal (AWGN)
     channel = Channel(config['snr_db'])
