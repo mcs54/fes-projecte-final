@@ -59,6 +59,7 @@ def run_simulation(config_path = "simulation_config.json") -> None:
     mse_after = compute_mse(original, recovered)
     err_reduction = compute_err_reduction(mse_before, mse_after)
     print_metrics(cutoff_hz, mse_before, mse_after, err_reduction, cutoff_mode = config['cutoff_mode'])
+    print(f'\nCheck the {OUTPUT_DIR} folder to find and playback noisy.wav and recovered.wav!')
 
 if __name__ == "__main__":
     run_simulation()

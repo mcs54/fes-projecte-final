@@ -30,8 +30,13 @@ def print_metrics(
     err_reduction_perc: float,
     cutoff_mode: str
 ):
-    print('--- SIMULATION METRICS ---')
+    print('\n--- SIMULATION METRICS ---')
     print(f'Cutoff frequency: {cutoff_hz:.2f} [Hz] (Mode: {cutoff_mode})')
     print(f'MSE before filtering (noisy): {mse_before}')
     print(f'MSE after filtering (recovered): {mse_after}')
-    print(f'Error reduced in: {err_reduction_perc:.2f} %')
+    if err_reduction_perc > 0:
+        print(f'Error reduced by: {err_reduction_perc:.2f} %')
+    elif err_reduction_perc < 0:
+        print(f'Error increased by: {abs(err_reduction_perc):.2f} % (filtering degraded signal, which can happen if SNR is high enough)')
+    else:
+        print('Error change: 0.00 % (no change)')
