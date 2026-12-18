@@ -1,4 +1,5 @@
 import json
+import math
 
 required_keys = {
     "input_path",
@@ -30,7 +31,7 @@ def validate_config(config: dict) -> None:
     # Validate `cutoff_hz`
     cutoff_hz = config['cutoff_hz']
     if cutoff_mode == 'manual':
-        if isinstance(cutoff_hz, bool) or not isinstance(cutoff_hz, (int, float)) or cutoff_hz <= 0:
+        if isinstance(cutoff_hz, bool) or not isinstance(cutoff_hz, (int, float)) or not math.isfinite(cutoff_hz) or cutoff_hz <= 0:
             raise ValueError('"cutoff_hz" must be a positive number when "cutoff_mode" is "manual"')
     elif cutoff_hz != None and (isinstance(cutoff_hz, bool) or not isinstance(cutoff_hz, (int, float)) or cutoff_hz <= 0):
         raise ValueError('"cutoff_hz" must be null or a positive number when "cutoff_mode" is "auto"')
