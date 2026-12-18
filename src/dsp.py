@@ -133,7 +133,7 @@ class Filter:
         """Validate Nyquist limit (f_c < f_s / 2) and apply ideal low-pass filter."""
         fc = self.cutoff_hz if cutoff_hz is None else cutoff_hz
         if fc is None:
-            raise ValueError("No cutoff frequency provided to apply_lowpass.")
+            raise ValueError('No cutoff frequency provided to apply_lowpass (if cutoff_mode is set to "manual", do not forget to set cutoff_hz).')
 
         nyquist = signal.sample_rate / 2.0
         if not (0.0 < fc < nyquist):
