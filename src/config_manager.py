@@ -10,7 +10,7 @@ required_keys = {
 
 def validate_config(config: dict) -> None:
     if not isinstance(config, dict):
-        raise ValueError('Configuration must be a dictionary')
+        raise TypeError('Configuration must be a dictionary')
     # Check for missing keys
     missing_keys = required_keys - config.keys()
     if missing_keys:
@@ -22,7 +22,7 @@ def validate_config(config: dict) -> None:
     # Validate  `snr_db`
     snr_db = config['snr_db']
     if isinstance(snr_db, bool) or not isinstance(snr_db, (int, float)):
-        raise ValueError('"snr_db" must be a number (int or float)')
+        raise TypeError('"snr_db" must be a number (int or float)')
     # Validate `cutoff_mode`
     cutoff_mode = config['cutoff_mode']
     if cutoff_mode != 'auto' and cutoff_mode != 'manual':
@@ -37,7 +37,7 @@ def validate_config(config: dict) -> None:
     # Validate `energy_threshold`
     energy_threshold = config['energy_threshold']
     if isinstance(energy_threshold, bool) or not isinstance(energy_threshold, (int, float)):
-        raise ValueError('"energy_threshold" must be a number (int or float).')
+        raise TypeError('"energy_threshold" must be a number (int or float).')
     if not (0 < energy_threshold < 1):
         raise ValueError('"energy_threshold" must be strictly between 0 and 1')
 
