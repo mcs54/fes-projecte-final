@@ -7,33 +7,32 @@ from src.config_manager import load_config
 OUTPUT_DIR = Path("data/output") # Audio files are saved here
 
 def run_simulation(config_path = "simulation_config.json") -> None:
-    print('TODO: Load config, use config values and compute metrics.')
-
-    # TODO:
     # 1. Load JSON config (config_path)
     try:
         config = load_config(config_path)
-    except FileNotFoundError:
-        print('Error: Configuration file not found')
+    except FileNotFoundError as error:
+        print(f'Error: Configuration file not found: {error}')
         return
-    except json.JSONDecodeError:
-        print('Error: Invalid JSON format')
+    except json.JSONDecodeError as error:
+        print(f'Error: Invalid JSON format: {error}')
         return
-    except ValueError:
-        print('Error: Invalid configuration')
+    except ValueError as error:
+        print(f'Error: Invalid configuration: {error}')
         return
 
     # 2. Load input signal (wav)
-    original = AudioSignal.load_wav('data/input/test.wav') # TODO: Replace hardcoded path!
+    original = AudioSignal.load_wav(config['config_path'])
 
     # 3. Add noise to signal (AWGN)
-    channel = Channel(snr_db=15.0) # TODO: Replace hardcoded SNR!
+    channel = Channel(config['snr_db'])
     noisy = channel.transmit(original)
 
     # 4. Determine cutoff freq and apply low pass filter (FFT and LPF)
-    lpf = Filter(cutoff_hz=None, energy_threshold=0.995) # TODO: Replace hardcoded args!
-    # TODO: Only run cutoff estimation if cutoff_mode is set to "auto" in config
-    cutoff_hz = lpf.estimate_cutoff(original)
+    lpf = Filter(cutoff_hz = config['cutoff_hz'], energy_threshold = config['energy_threshold'])
+    if config['cutoff_mode'] == 'auto':
+        cutoff_hz = lpf.estimate_cutoff(original)
+    else:
+        cutoff_hz = config['cutoff_mode']
     recovered = lpf.apply_lowpass(noisy, cutoff_hz)
 
     # 5. Export output audio (wav)
