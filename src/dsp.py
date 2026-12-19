@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+import sounddevice as sd
 from scipy.io import wavfile
 
 
@@ -57,16 +58,30 @@ class AudioSignal:
         # Cast to float64 to avoid precision loss
         return float(np.mean(self.samples.astype(np.float64) ** 2))
 
-    # --- Post-MVP ---
     @classmethod
     def record(cls, duration: float, sample_rate: int = 44100) -> AudioSignal:
         """Record mono float32 audio from the microphone via sounddevice."""
-        raise NotImplementedError("Microphone capture is scheduled for Post-MVP.")
+        if duration <= 0:
+            raise ValueError(f"Recording duration must be positive, got {duration}.")
+        if sample_rate <= 0:
+            raise ValueError(f"Sample rate must be positive, got {sample_rate}.")
 
-    # --- Post-MVP ---
+        frames = round(duration * sample_rate)
+        try:
+            recording = sd.rec(frames, samplerate=sample_rate, channels=1, dtype="float32")
+            sd.wait()
+        except sd.PortAudioError as error:
+            raise RuntimeError(f"Microphone capture failed: {error}") from error
+
+        return cls(samples=recording[:, 0], sample_rate=sample_rate)
+
     def play(self) -> None:
         """Play the audio signal directly using sounddevice."""
-        raise NotImplementedError("Direct audio playback is scheduled for Post-MVP.")
+        try:
+            sd.play(self.samples, self.sample_rate)
+            sd.wait()
+        except sd.PortAudioError as error:
+            raise RuntimeError(f"Audio playback failed: {error}") from error
 
 class Channel:
     """Simulates an Additive White Gaussian Noise (AWGN) channel."""
