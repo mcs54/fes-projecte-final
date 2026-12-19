@@ -5,7 +5,7 @@ from pathlib import Path
 
 from src.config_manager import load_config, save_config
 from src.dsp import AudioSignal
-from src.simulation import run_simulation
+from src.simulation import OUTPUT_DIR, run_simulation
 
 CONFIG_PATH = "simulation_config.json"
 RECORDING_PATH = Path("data/input/recorded.wav")
@@ -18,37 +18,44 @@ def run_menu() -> None:
         while True:
             print("\n=== Audio Noise Filter Simulator ===")
             print("1. Run simulation")
-            print("2. Exit")
+            print("2. Play audio")
+            print("3. Exit")
             choice = input("\nSelect an option: ").strip()
 
             if choice == "1":
-                # TODO: Ask whether to use currrent or custom config
                 run_simulation_with_current_config()
                 input("\nPress Enter to return to the menu...")
             elif choice == "2":
+                play_audio()
+            elif choice == "3":
                 print("Goodbye!")
                 return
             else:
-                print("Invalid option. Please choose 1 or 2.")
+                print("Invalid option. Please choose 1, 2 or 3.")
     except (KeyboardInterrupt, EOFError):
         print("\nExiting.")
 
 
-def run_simulation_with_current_config(config_path: str = CONFIG_PATH) -> None:
-    """Load, display and validate the current config, then run the simulation."""
+def load_config_or_report(config_path: str = CONFIG_PATH) -> dict | None:
+    """Load the config file, printing a clear error and returning None on failure."""
     # TODO: Once custom configuration flow is implemented, configuration
     # file errors should route there instead of returning to the menu.
     # For example it can ask "Setup new config instead? [Y/n]"
     try:
-        config = load_config(config_path)
+        return load_config(config_path)
     except FileNotFoundError as error:
         print(f"Error: Configuration file not found: {error}")
-        return
     except json.JSONDecodeError as error:
         print(f"Error: Invalid JSON format: {error}")
-        return
     except (ValueError, TypeError) as error:
         print(f"Error: Invalid configuration: {error}")
+    return None
+
+
+def run_simulation_with_current_config(config_path: str = CONFIG_PATH) -> None:
+    """Load, display and validate the current config, then run the simulation."""
+    config = load_config_or_report(config_path)
+    if config is None:
         return
 
     print_config(config)
@@ -164,6 +171,48 @@ def prompt_duration() -> float:
             print("Duration must be positive.")
             continue
         return duration
+
+
+def play_audio() -> None:
+    """Show a submenu to play the original, noisy or recovered audio signal."""
+    while True:
+        print("\n--- PLAY AUDIO ---")
+        print("1. Original")
+        print("2. Noisy")
+        print("3. Recovered")
+        print("4. Back")
+        choice = input("\nSelect an option: ").strip()
+
+        if choice in ("4", ""):
+            return
+        if choice == "1":
+            config = load_config_or_report()
+            if config is None:
+                continue
+            path = config["input_path"]
+        elif choice == "2":
+            path = str(OUTPUT_DIR / "noisy.wav")
+        elif choice == "3":
+            path = str(OUTPUT_DIR / "recovered.wav")
+        else:
+            print("Invalid option. Please choose 1, 2, 3 or 4.")
+            continue
+
+        play_audio_file(path)
+
+
+def play_audio_file(path: str) -> None:
+    """Load a .wav file and play it, reporting errors instead of crashing."""
+    try:
+        signal = AudioSignal.load_wav(path)
+    except (FileNotFoundError, ValueError, OSError) as error:
+        print(f"Error: Failed to load audio '{path}': {error}")
+        return
+    print(f"Playing '{path}'...")
+    try:
+        signal.play()
+    except RuntimeError as error:
+        print(f"Error: {error}")
 
 
 def confirm(prompt: str) -> bool:

@@ -20,9 +20,9 @@ make setup
 
 # 2. Configurar paràmetres a simulation_config.json i executar
 make run
-# En executar-se s'obre un menú de terminal: triar "Run simulation" (usa la
-# configuració actual, amb opció de gravar un àudio nou si la ruta no és vàlida)
-# o "Exit".
+# En executar-se s'obre un menú interactiu: "Run simulation" (usa la
+# configuració actual, amb opció de gravar un àudio nou si la ruta no és vàlida),
+# "Play audio" (reprodueix l'àudio original, el sorollós o el recuperat) o "Exit".
 # Alternativa directa:
 #   Linux/macOS: .venv/bin/python main.py
 #   Windows:     .venv\Scripts\python main.py
