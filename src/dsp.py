@@ -73,7 +73,8 @@ class AudioSignal:
         except sd.PortAudioError as error:
             raise RuntimeError(f"Microphone capture failed: {error}") from error
 
-        return cls(samples=recording[:, 0], sample_rate=sample_rate)
+        samples = recording[:, 0] # Take all elements of first column: [rows, columns] (mono audio)
+        return cls(samples=samples, sample_rate=sample_rate)
 
     def play(self) -> None:
         """Play the audio signal directly using sounddevice."""

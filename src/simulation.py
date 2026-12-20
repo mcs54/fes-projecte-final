@@ -9,7 +9,7 @@ OUTPUT_DIR = Path("data/output") # Audio files are saved here
 def run_simulation(config: dict) -> None:
     """Run the simulation flow from an already-loaded configuration dictionary."""
     try:
-        validate_config(config)
+        validate_config(config) # Should be validated already, but better safe than sorry
     except (ValueError, TypeError) as error:
         print(f'Error: Invalid configuration: {error}')
         return
