@@ -186,10 +186,7 @@ def play_audio() -> None:
         if choice in ("4", ""):
             return
         if choice == "1":
-            config = load_config_or_report()
-            if config is None:
-                continue
-            path = config["input_path"]
+            path = str(OUTPUT_DIR / "original.wav")
         elif choice == "2":
             path = str(OUTPUT_DIR / "noisy.wav")
         elif choice == "3":
