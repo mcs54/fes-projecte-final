@@ -20,6 +20,9 @@ make setup
 
 # 2. Configurar paràmetres a simulation_config.json i executar
 make run
+# En executar-se s'obre un menú de terminal: triar "Run simulation" (usa la
+# configuració actual, amb opció de gravar un àudio nou si la ruta no és vàlida)
+# o "Exit".
 # Alternativa directa:
 #   Linux/macOS: .venv/bin/python main.py
 #   Windows:     .venv\Scripts\python main.py
@@ -42,10 +45,12 @@ Els paràmetres de cada simulació es defineixen a simulation_config.json (a l'a
 ```
 
 ## Estructura del Projecte
-- main.py — Punt d'entrada i orquestració de la simulació.
-- src/dsp.py — Classes de processament de senyal (AudioSignal, Channel, Filter).
+- main.py — Punt d'entrada; inicia el menú interactiu.
+- src/cli.py — Menú per terminal i fluxos de configuració (validació de rutes, gravació, etc.).
+- src/simulation.py — Orquestració de la simulació a partir d'un diccionari de configuració.
+- src/dsp.py — Classes de processament de senyal (AudioSignal, Channel, Filter) i gravació/reproducció.
 - src/config_manager.py — Lectura, validació i escriptura de simulation_config.json.
 - src/metrics.py — Càlcul de mètriques (MSE, reducció d'error) i exportació d'històric.
-- data/input/ — Fitxers .wav mono d'entrada.
-- data/output/ — Fitxers generats (noisy_audio.wav, recovered_audio.wav, simulation_history.csv).
+- data/input/ — Fitxers .wav mono d'entrada (recorded.wav es genera en gravar des del menú).
+- data/output/ — Fitxers generats (noisy.wav, recovered.wav).
 - docs/ — Documentació dels lliuraments.
