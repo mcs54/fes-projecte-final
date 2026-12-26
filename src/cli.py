@@ -1,11 +1,13 @@
 """Interactive terminal menu and its configuration flows."""
 
 import json
+import csv
 from pathlib import Path
 
 from src.config_manager import load_config, save_config
 from src.dsp import AudioSignal
 from src.simulation import OUTPUT_DIR, run_simulation
+from src.metrics import load_last_metrics, print_last_metrics
 
 CONFIG_PATH = "simulation_config.json"
 RECORDING_PATH = Path("data/input/recorded.wav")
@@ -19,7 +21,8 @@ def run_menu() -> None:
             print("\n=== Audio Noise Filter Simulator ===")
             print("1. Run simulation")
             print("2. Play audio")
-            print("3. Exit")
+            print("3. View last simulation metrics")
+            print("4. Exit")
             choice = input("\nSelect an option: ").strip()
 
             if choice == "1":
@@ -28,6 +31,8 @@ def run_menu() -> None:
             elif choice == "2":
                 play_audio()
             elif choice == "3":
+                show_last_metrics()
+            elif choice == "4":
                 print("Goodbye!")
                 return
             else:
@@ -218,3 +223,22 @@ def play_audio_file(path: str) -> None:
 def confirm(prompt: str) -> bool:
     """Return True only if the user answers 'yes' to a [y/N] prompt."""
     return input(prompt).strip().lower() in ("y", "yes")
+
+def show_last_metrics() -> None:
+    """Read and display the last recorded simulation metrics from CSV."""
+    try:
+        row = load_last_metrics()
+    except (OSError, csv.Error) as error:
+        print(f"Failed to read metrics history: {error}")
+        return
+    if row == None:
+        print("No simulation history found. Run a simulation first.")
+        return
+
+    try:
+        print_last_metrics(row)
+    except (KeyError, ValueError) as error:
+        print(f"Malformed metrics entry: {error}")
+        return
+
+    input("\nPress Enter to return to the menu...")

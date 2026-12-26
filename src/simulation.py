@@ -2,7 +2,7 @@ from pathlib import Path
 
 from src.config_manager import validate_config
 from src.dsp import AudioSignal, Channel, Filter
-from src.metrics import compute_err_reduction, compute_mse, print_metrics
+from src.metrics import compute_err_reduction, compute_mse, print_metrics, save_metrics
 
 OUTPUT_DIR = Path("data/output") # Audio files are saved here
 
@@ -52,4 +52,8 @@ def run_simulation(config: dict) -> None:
     mse_after = compute_mse(original, recovered)
     err_reduction = compute_err_reduction(mse_before, mse_after)
     print_metrics(cutoff_hz, mse_before, mse_after, err_reduction, cutoff_mode = config['cutoff_mode'])
+    try:
+        save_metrics(config, cutoff_hz, mse_before, mse_after, err_reduction)
+    except OSError as error:
+        print(f'Failed to save metrics history: {error}')
     print(f'\nCheck the {OUTPUT_DIR} folder to find and playback noisy.wav and recovered.wav!')
