@@ -57,8 +57,8 @@ def print_metrics(
     else:
         print('Error change: 0.00 % (no change)')
 
-def save_metrics(config: dict, cutoff_hz: float, mse_before: float, mse_after: float, err_reduction_perc: float, path = CSV_PATH) -> None:
-    csv_path = Path(path)
+def save_metrics(config: dict, cutoff_hz: float, mse_before: float, mse_after: float, err_reduction_perc: float) -> None:
+    csv_path = CSV_PATH
     csv_path.parent.mkdir(parents=True, exist_ok=True)
     write_header = not csv_path.exists() or csv_path.stat().st_size == 0
 
@@ -83,8 +83,8 @@ def save_metrics(config: dict, cutoff_hz: float, mse_before: float, mse_after: f
     finally:
         file.close()
 
-def load_last_metrics(path: str | Path = CSV_PATH) -> dict[str, str] | None:
-    csv_path = Path(path)
+def load_last_metrics() -> dict[str, str] | None:
+    csv_path = CSV_PATH
     if not csv_path.is_file():
             return None
 
@@ -100,9 +100,9 @@ def load_last_metrics(path: str | Path = CSV_PATH) -> dict[str, str] | None:
     return last_row
 
 def print_last_metrics(row: dict[str, str]) -> None:
-    print(f'Last run: {row['timestamp']}')
-    print(f'Input: {row['input_path']}')
-    print(f'SNR: {float(row['err_reduction_perc'])}')
+    print(f'Last run: {row["timestamp"]}')
+    print(f'Input: {row["input_path"]}')
+    print(f'SNR: {float(row["snr_db"])}')
     print_metrics(
     cutoff_hz=float(row["cutoff_hz"]),
         mse_before=float(row["mse_before"]),
