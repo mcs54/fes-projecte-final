@@ -231,7 +231,7 @@ def show_last_metrics() -> None:
     except (OSError, csv.Error) as error:
         print(f"Failed to read metrics history: {error}")
         return
-    if row == None:
+    if row is None:
         print("No simulation history found. Run a simulation first.")
         return
 
