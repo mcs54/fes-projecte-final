@@ -8,6 +8,7 @@ Projecte final de l'assignatura (FES). Simula la transmissió d'un senyal d'àud
 
 * [L1 - Definició del Projecte](docs/L1_Intro.md)
 * [L2 - Disseny Inicial i Especificació de l'MVP](docs/L2_Design_MVP.md)
+* [L3 - MVP](docs/L3_MVP.md)
 
 ## Instal·lació i Ús
 
@@ -29,6 +30,12 @@ make run
 
 # 3. Netejar fitxers generats
 make clean
+
+# 4. Executar els tests unitaris
+make test
+# Alternativa directa:
+#   Linux/macOS: .venv/bin/python -m unittest discover -s tests -t . -v
+#   Windows:     .venv\Scripts\python -m unittest discover -s tests -t . -v
 ```
 
 ## Configuració (simulation_config.json)
@@ -53,4 +60,5 @@ Els paràmetres de cada simulació es defineixen a simulation_config.json (a l'a
 - src/metrics.py — Càlcul de mètriques (MSE, reducció d'error) i exportació d'històric.
 - data/input/ — Fitxers .wav mono d'entrada (recorded.wav es genera en gravar des del menú).
 - data/output/ — Fitxers generats (noisy.wav, recovered.wav).
+- tests/ — Tests unitaris amb unittest.
 - docs/ — Documentació dels lliuraments.

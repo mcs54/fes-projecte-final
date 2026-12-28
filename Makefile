@@ -8,12 +8,13 @@ else
 	PYTHON := $(VENV)/bin/python
 endif
 
-.PHONY: setup run clean help
+.PHONY: setup run test clean help
 
 help:
 	@echo "Available targets:"
 	@echo "  make setup  - Create virtual environment and install dependencies"
 	@echo "  make run    - Run the audio simulation (main.py)"
+	@echo "  make test   - Run the unit test suite with unittest"
 	@echo "  make clean  - Remove generated audio/CSV outputs and Python caches"
 
 setup:
@@ -23,6 +24,9 @@ setup:
 
 run:
 	$(PYTHON) main.py
+
+test:
+	$(PYTHON) -m unittest discover -s tests -t . -v
 
 clean:
 	$(PYTHON_SYS) -c "import pathlib, shutil; [p.unlink() for pat in ('data/output/*.wav', 'data/output/*.csv') for p in pathlib.Path('.').glob(pat)]; [shutil.rmtree(p, ignore_errors=True) for p in pathlib.Path('.').rglob('__pycache__')]"
