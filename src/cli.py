@@ -250,7 +250,7 @@ def run_simulation_with_custom_config(config_path: str = CONFIG_PATH) -> None:
     """Prompt the user for all simulation parameters, optionally save, and run."""
     print("\n--- CUSTOM CONFIGURATION ---")
     input_path = prompt_input_path()
-    if input_path == None:
+    if input_path is None:
         return
 
     snr_db = prompt_snr()
