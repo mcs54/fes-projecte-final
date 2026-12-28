@@ -44,6 +44,7 @@ def run_simulation(config: dict) -> None:
 
     # 4. Export output audio (wav)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True) # Create dir if not existing
+    original.save_wav(OUTPUT_DIR / 'original.wav')
     noisy.save_wav(OUTPUT_DIR / 'noisy.wav')
     recovered.save_wav(OUTPUT_DIR / 'recovered.wav')
 
