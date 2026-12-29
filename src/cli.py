@@ -44,9 +44,6 @@ def run_menu() -> None:
 
 def load_config_or_report(config_path: str = CONFIG_PATH) -> dict | None:
     """Load the config file, printing a clear error and returning None on failure."""
-    # TODO: Once custom configuration flow is implemented, configuration
-    # file errors should route there instead of returning to the menu.
-    # For example it can ask "Setup new config instead? [Y/n]"
     try:
         return load_config(config_path)
     except FileNotFoundError as error:
