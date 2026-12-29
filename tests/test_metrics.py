@@ -19,7 +19,7 @@ class TestMetrics(TempDirTestCase):
         proc = self._signal([1.0, 0.0, 3.0, 6.0])
 
         self.assertEqual(metrics.compute_mse(og, same), 0.0)
-        # Diferències: [0, -2, 0, 2] -> quadrats: [0, 4, 0, 4] -> mitjana: 2.0
+        # Differences: [0, -2, 0, 2] -> squares: [0, 4, 0, 4] -> mean: 2.0
         self.assertAlmostEqual(metrics.compute_mse(og, proc), 2.0, places=6)
 
     def test_compute_mse_rejects_mismatched_or_empty_signals(self):

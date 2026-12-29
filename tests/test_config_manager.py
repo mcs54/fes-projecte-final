@@ -25,7 +25,7 @@ class TestConfigManager(TempDirTestCase):
         cases = [
             {"input_path": ""},
             {"input_path": 123},
-            {"snr_db": True},          # bool és subclasse d'int, s'ha de rebutjar
+            {"snr_db": True},          # bool is a subclass of int, so it must be rejected
             {"snr_db": "15"},
             {"cutoff_mode": "invalid"},
             {"cutoff_mode": "manual", "cutoff_hz": None},
@@ -50,15 +50,15 @@ class TestConfigManager(TempDirTestCase):
         cfg_path = self.tmp_path / "test_config.json"
         cfg = make_config(
             "data/input/test.wav",
-            snr_db=15,               # int -> s'ha de convertir a float
+            snr_db=15,               # int -> converted to float by load_config()
             cutoff_mode="manual",
-            cutoff_hz=2000,          # int -> s'ha de convertir a float
+            cutoff_hz=2000,          # int -> converted to float by load_config()
             energy_threshold=0.99,
         )
 
         save_config(cfg, path=str(cfg_path))
         raw_text = cfg_path.read_text(encoding="utf-8")
-        self.assertIn('\n    "input_path":', raw_text)  # indentació de 4 espais
+        self.assertIn('\n    "input_path":', raw_text)  # 4-space indentation
 
         loaded = load_config(path=str(cfg_path))
         self.assertIsInstance(loaded["snr_db"], float)
