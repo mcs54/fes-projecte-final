@@ -199,6 +199,129 @@ class TestRunSimulationWithCurrentConfig(TempDirTestCase):
         self.assertEqual(config["input_path"], str(self.valid_wav))
         run_simulation.assert_called_once_with(config=config)
 
+class TestRunSimulationWithCustomConfig(TempDirTestCase):
+    def setUp(self):
+        super().setUp()
+        self.valid_wav = make_valid_wav(self.tmp_path)
+        self.config_path = str(self.tmp_path / "config.json")
+        self.expected_config = {
+            "input_path": str(self.valid_wav),
+            "snr_db": 20.0,
+            "cutoff_mode": "manual",
+            "cutoff_hz": 1200.0,
+            "energy_threshold": 0.99,
+        }
+
+    def test_saves_custom_config_and_runs_simulation(self):
+        inputs = {
+            "input_path": str(self.valid_wav),
+            "snr_db": 20.0,
+            "cutoff_mode": "manual",
+            "cutoff_hz": 1200.0,
+            "energy_threshold": 0.99,
+        }
+        save_config = MagicMock()
+        run_simulation = MagicMock()
+
+        with patch.object(cli, "prompt_input_path", MagicMock(return_value=inputs["input_path"])), \
+             patch.object(cli, "prompt_snr", MagicMock(return_value=inputs["snr_db"])), \
+             patch.object(cli, "prompt_cutoff", MagicMock(return_value=(inputs["cutoff_mode"], inputs["cutoff_hz"]))), \
+             patch.object(cli, "prompt_energy_threshold", MagicMock(return_value=inputs["energy_threshold"])), \
+             patch.object(cli, "confirm", MagicMock(return_value=True)), \
+             patch.object(cli, "save_config", save_config), \
+             patch.object(cli, "run_simulation", run_simulation), \
+             captured_stdout() as output:
+            cli.run_simulation_with_custom_config(self.config_path)
+
+        save_config.assert_called_once_with(inputs, self.config_path)
+        run_simulation.assert_called_once_with(config=inputs)
+        self.assertIn("CUSTOM CONFIGURATION", output.getvalue())
+        self.assertIn("Saved configuration", output.getvalue())
+
+    def test_runs_without_saving_when_declined(self):
+        save_config = MagicMock()
+        run_simulation = MagicMock()
+
+        with patch.object(cli, "prompt_input_path", MagicMock(return_value=str(self.valid_wav))), \
+             patch.object(cli, "prompt_snr", MagicMock(return_value=20.0)), \
+             patch.object(cli, "prompt_cutoff", MagicMock(return_value=("manual", 1200.0))), \
+             patch.object(cli, "prompt_energy_threshold", MagicMock(return_value=0.99)), \
+             patch.object(cli, "confirm", MagicMock(return_value=False)), \
+             patch.object(cli, "save_config", save_config), \
+             patch.object(cli, "run_simulation", run_simulation), \
+             captured_stdout():
+            cli.run_simulation_with_custom_config(self.config_path)
+
+        save_config.assert_not_called()
+        run_simulation.assert_called_once_with(config=self.expected_config)
+
+    def test_cancel_input_path_returns_early(self):
+        prompt_snr = MagicMock()
+        save_config = MagicMock()
+        run_simulation = MagicMock()
+
+        with patch.object(cli, "prompt_input_path", MagicMock(return_value=None)), \
+             patch.object(cli, "prompt_snr", prompt_snr), \
+             patch.object(cli, "prompt_cutoff", MagicMock()), \
+             patch.object(cli, "prompt_energy_threshold", MagicMock()), \
+             patch.object(cli, "confirm", MagicMock()), \
+             patch.object(cli, "save_config", save_config), \
+             patch.object(cli, "run_simulation", run_simulation), \
+             captured_stdout():
+            cli.run_simulation_with_custom_config(self.config_path)
+
+        prompt_snr.assert_not_called()
+        save_config.assert_not_called()
+        run_simulation.assert_not_called()
+
+    def test_save_failure_is_reported_but_simulation_still_runs(self):
+        run_simulation = MagicMock()
+
+        for error in (OSError("disk full"), ValueError("bad value"), TypeError("bad type")):
+            with self.subTest(error=type(error).__name__):
+                with patch.object(cli, "prompt_input_path", MagicMock(return_value=str(self.valid_wav))), \
+                     patch.object(cli, "prompt_snr", MagicMock(return_value=20.0)), \
+                     patch.object(cli, "prompt_cutoff", MagicMock(return_value=("manual", 1200.0))), \
+                     patch.object(cli, "prompt_energy_threshold", MagicMock(return_value=0.99)), \
+                     patch.object(cli, "confirm", MagicMock(return_value=True)), \
+                     patch.object(cli, "save_config", MagicMock(side_effect=error)), \
+                     patch.object(cli, "run_simulation", run_simulation), \
+                     captured_stdout() as output:
+                    cli.run_simulation_with_custom_config(self.config_path)
+
+                self.assertIn("Failed to save configuration", output.getvalue())
+                run_simulation.assert_called_once_with(config=self.expected_config)
+                run_simulation.reset_mock()
+
+    def test_prompt_wiring_manual_config_with_real_prompts(self):
+        """End-to-end through the real prompt helpers; only file/audio I/O is mocked."""
+        save_config = MagicMock()
+        run_simulation = MagicMock()
+        answers = ["p", str(self.valid_wav), "20", "1200", "0.99", "y"]
+
+        with patch("builtins.input", side_effect=answers), \
+             patch.object(cli, "save_config", save_config), \
+             patch.object(cli, "run_simulation", run_simulation), \
+             captured_stdout():
+            cli.run_simulation_with_custom_config(self.config_path)
+
+        save_config.assert_called_once_with(self.expected_config, self.config_path)
+        run_simulation.assert_called_once_with(config=self.expected_config)
+
+    def test_prompt_wiring_auto_defaults_without_saving(self):
+        save_config = MagicMock()
+        run_simulation = MagicMock()
+        expected = make_config(self.valid_wav)  # 15.0, "auto", None, 0.995
+        answers = ["p", str(self.valid_wav), "", "", "", "n"]
+
+        with patch("builtins.input", side_effect=answers), \
+             patch.object(cli, "save_config", save_config), \
+             patch.object(cli, "run_simulation", run_simulation), \
+             captured_stdout():
+            cli.run_simulation_with_custom_config(self.config_path)
+
+        save_config.assert_not_called()
+        run_simulation.assert_called_once_with(config=expected)
 
 if __name__ == "__main__":
     unittest.main()
