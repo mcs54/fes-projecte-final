@@ -212,10 +212,6 @@ class TestRunSimulationWithCustomConfig(TempDirTestCase):
             "energy_threshold": 0.99,
         }
 
-    def _mock_prompts(self):
-        """Return a context manager patching the four prompt helpers to valid values."""
-        return contextlib.ExitStack()  # or simply patch each with patch.object below
-
     def test_saves_custom_config_and_runs_simulation(self):
         inputs = {
             "input_path": str(self.valid_wav),
