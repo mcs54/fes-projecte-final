@@ -24,6 +24,8 @@ def validate_config(config: dict) -> None:
     snr_db = config['snr_db']
     if isinstance(snr_db, bool) or not isinstance(snr_db, (int, float)):
         raise TypeError('"snr_db" must be a number (int or float)')
+    if not math.isfinite(snr_db):
+        raise ValueError('"snr_db" must be a finite number')
     # Validate `cutoff_mode`
     cutoff_mode = config['cutoff_mode']
     if cutoff_mode != 'auto' and cutoff_mode != 'manual':
@@ -33,8 +35,8 @@ def validate_config(config: dict) -> None:
     if cutoff_mode == 'manual':
         if isinstance(cutoff_hz, bool) or not isinstance(cutoff_hz, (int, float)) or not math.isfinite(cutoff_hz) or cutoff_hz <= 0:
             raise ValueError('"cutoff_hz" must be a positive number when "cutoff_mode" is "manual"')
-    elif cutoff_hz != None and (isinstance(cutoff_hz, bool) or not isinstance(cutoff_hz, (int, float)) or cutoff_hz <= 0):
-        raise ValueError('"cutoff_hz" must be null or a positive number when "cutoff_mode" is "auto"')
+    elif cutoff_hz is not None and (isinstance(cutoff_hz, bool) or not isinstance(cutoff_hz, (int, float)) or not math.isfinite(cutoff_hz) or cutoff_hz <= 0):
+        raise ValueError('"cutoff_hz" must be null or a positive finite number when "cutoff_mode" is "auto"')
     # Validate `energy_threshold`
     energy_threshold = config['energy_threshold']
     if isinstance(energy_threshold, bool) or not isinstance(energy_threshold, (int, float)):
